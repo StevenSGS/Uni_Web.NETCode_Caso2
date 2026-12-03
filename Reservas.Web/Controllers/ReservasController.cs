@@ -51,6 +51,10 @@ public class ReservasController : Controller
             var reserva = _servicio.Obtener(id, User.Identity!.Name!, User.IsInRole("Admin"));
             return View(MapearUna(reserva));
         }
+        catch (NoEncontradoException)
+        {
+            return NotFound();
+        }
         catch (AccesoDenegadoException)
         {
             return Forbid();
@@ -64,6 +68,10 @@ public class ReservasController : Controller
         try
         {
             _servicio.Cancelar(id, User.Identity!.Name!, User.IsInRole("Admin"));
+        }
+        catch (NoEncontradoException)
+        {
+            return NotFound();
         }
         catch (AccesoDenegadoException)
         {

@@ -27,3 +27,7 @@ La comprobación comparaba solo la hora de inicio de la reserva nueva contra las
 ## 7. Fechas sin validar
 
 El formulario aceptaba cualquier fecha. Se podía reservar con la hora de fin antes que la de inicio, por ejemplo de 12:00 a 11:00, o en un día que ya había pasado, y la reserva se guardaba igual. Una duración negativa además rompe cualquier cálculo que se haga después con esos horarios. Agregué las dos comprobaciones en `ServicioReservas.Crear`, antes del solapamiento.
+
+## 8. Error 500 con una reserva que no existe
+
+Al abrir `/Reservas/Detalle/999` con un id que no existía, el controlador seguía con un `null` y la vista fallaba. El navegador recibía un 500 con el stack trace completo y las rutas del proyecto. Ahora la reserva no encontrada devuelve 404, tanto en el detalle como al cancelar, y la página de errores detallada quedó solo para Development; en producción se muestra la vista de error normal.
