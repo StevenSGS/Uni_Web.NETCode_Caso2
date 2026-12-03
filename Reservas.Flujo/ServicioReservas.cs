@@ -15,12 +15,19 @@ public class ServicioReservas : IServicioReservas
 
     public IReadOnlyList<Sala> ListarSalas() => _salas.ObtenerTodas();
 
-    public Reserva Obtener(int id) =>
-        _reservas.ObtenerPorId(id) ?? throw new NoEncontradoException("Reserva", id);
-
-    public void Cancelar(int id)
+    public Reserva Obtener(int id, string correo, bool esAdmin)
     {
-        var reserva = Obtener(id);
+        var reserva = _reservas.ObtenerPorId(id) ?? throw new NoEncontradoException("Reserva", id);
+
+        if (!esAdmin && !string.Equals(reserva.UsuarioCorreo, correo, StringComparison.OrdinalIgnoreCase))
+            throw new AccesoDenegadoException();
+
+        return reserva;
+    }
+
+    public void Cancelar(int id, string correo, bool esAdmin)
+    {
+        var reserva = Obtener(id, correo, esAdmin);
         reserva.Estado = EstadoReserva.Cancelada;
         _reservas.Actualizar(reserva);
     }

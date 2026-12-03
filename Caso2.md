@@ -7,3 +7,7 @@ En `Reservas.Datos/RegistroDatos.cs` el repositorio de reservas estaba registrad
 ## 2. Cualquiera podía ver todas las reservas
 
 `AdminController` no tenía `[Authorize(Roles = "Admin")]`. El enlace del menú solo se le mostraba al administrador, pero esconder el enlace no protege la ruta: entrando a `/Admin/Reservas` con la sesión de un estudiante, la página cargaba igual y mostraba las reservas de todos. Le agregué el atributo con el rol; ahora el estudiante cae en "Acceso denegado".
+
+## 3. Reservas de otros usuarios
+
+`Detalle` y `Cancelar` trabajaban solo con el id de la reserva. Con la sesión de un estudiante bastaba cambiar el número en `/Reservas/Detalle/2` para ver la reserva de otra persona, y el POST de cancelar tampoco revisaba de quién era. Pasé la comprobación a `ServicioReservas`: si no es el dueño ni un administrador, lanza `AccesoDenegadoException` y el controlador responde con el acceso denegado. El administrador sigue viendo y cancelando todo desde su listado.
