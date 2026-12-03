@@ -7,13 +7,11 @@ namespace Reservas.Web.Controllers;
 public class ReservasController : Controller
 {
     private readonly IServicioReservas _servicio;
-    private readonly IRepositorioReservas _repoReservas;
     private readonly IRepositorioSalas _repoSalas;
 
-    public ReservasController(IServicioReservas servicio, IRepositorioReservas repoReservas, IRepositorioSalas repoSalas)
+    public ReservasController(IServicioReservas servicio, IRepositorioSalas repoSalas)
     {
         _servicio = servicio;
-        _repoReservas = repoReservas;
         _repoSalas = repoSalas;
     }
 
@@ -31,25 +29,17 @@ public class ReservasController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Crear(Reserva reserva)
     {
-        // Si el formulario no trae el usuario, se toma el de la sesión.
-        if (string.IsNullOrEmpty(reserva.UsuarioCorreo))
-            reserva.UsuarioCorreo = User.Identity!.Name!;
-
-        // ¿La sala ya está ocupada a la hora de inicio?
-        var ocupada = _repoReservas.ObtenerTodas().Any(r =>
-            r.SalaId == reserva.SalaId
-            && r.Estado == EstadoReserva.Confirmada
-            && reserva.Inicio >= r.Inicio
-            && reserva.Inicio < r.Fin);
-
-        if (ocupada)
+        try
         {
-            ModelState.AddModelError(string.Empty, "La sala ya está reservada en ese horario.");
+            _servicio.Crear(reserva.SalaId, reserva.Inicio, reserva.Fin, reserva.Motivo, User.Identity!.Name!);
+        }
+        catch (ReglaNegocioException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
             ViewBag.Salas = _repoSalas.ObtenerTodas().Where(s => s.Activa).ToList();
             return View(reserva);
         }
 
-        _repoReservas.Agregar(reserva);
         TempData["Exito"] = "Reserva creada.";
         return RedirectToAction(nameof(Index));
     }

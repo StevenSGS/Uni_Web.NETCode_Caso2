@@ -15,6 +15,30 @@ public class ServicioReservas : IServicioReservas
 
     public IReadOnlyList<Sala> ListarSalas() => _salas.ObtenerTodas();
 
+    public Reserva Crear(int salaId, DateTime inicio, DateTime fin, string motivo, string correo)
+    {
+        var ocupada = _reservas.ObtenerTodas().Any(r =>
+            r.SalaId == salaId
+            && r.Estado == EstadoReserva.Confirmada
+            && inicio < r.Fin
+            && fin > r.Inicio);
+
+        if (ocupada)
+            throw new ReglaNegocioException("La sala ya está reservada en ese horario.");
+
+        var reserva = new Reserva
+        {
+            SalaId = salaId,
+            UsuarioCorreo = correo,
+            Inicio = inicio,
+            Fin = fin,
+            Motivo = motivo
+        };
+
+        _reservas.Agregar(reserva);
+        return reserva;
+    }
+
     public Reserva Obtener(int id, string correo, bool esAdmin)
     {
         var reserva = _reservas.ObtenerPorId(id) ?? throw new NoEncontradoException("Reserva", id);

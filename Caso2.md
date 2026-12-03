@@ -19,3 +19,7 @@ En `CuentaController.Ingresar` el registro del intento incluía la contraseña: 
 ## 5. Formularios sin validación antiforgery
 
 Todas las acciones POST (`Ingresar`, `Salir`, `Crear`, `Cancelar`) aceptaban la petición sin revisar el token. Los formularios sí traían el `__RequestVerificationToken` porque el tag helper lo agrega solo, pero al servidor nunca le importaba: mandé el POST sin ese campo y pasaba igual. Así, una página externa podía crear o cancelar reservas con la sesión de la víctima. Puse `[ValidateAntiForgeryToken]` en las cuatro acciones.
+
+## 6. Reservas que se traslapaban
+
+La comprobación comparaba solo la hora de inicio de la reserva nueva contra las existentes (`reserva.Inicio >= r.Inicio && reserva.Inicio < r.Fin`). Si la sala estaba ocupada de 10 a 11 y alguien pedía de 9 a 12, o de 9:30 a 10:30, no encontraba choque y dejaba pasar las dos. La condición correcta es la de intervalos: `inicio < r.Fin && fin > r.Inicio`. Además moví la creación a `ServicioReservas`, porque esa regla no pertenece al controlador.
