@@ -15,3 +15,7 @@ En `Reservas.Datos/RegistroDatos.cs` el repositorio de reservas estaba registrad
 ## 4. La contraseña quedaba en el log
 
 En `CuentaController.Ingresar` el registro del intento incluía la contraseña: `_logger.LogInformation("... usuario {Correo}, contraseña {Clave}", vm.Correo, vm.Clave)`. En la consola del servidor se leía la clave completa de cada usuario que intentaba entrar, correcta o no. Cualquiera con acceso a los logs se quedaba con credenciales válidas. Dejé el mensaje solo con el correo.
+
+## 5. Formularios sin validación antiforgery
+
+Todas las acciones POST (`Ingresar`, `Salir`, `Crear`, `Cancelar`) aceptaban la petición sin revisar el token. Los formularios sí traían el `__RequestVerificationToken` porque el tag helper lo agrega solo, pero al servidor nunca le importaba: mandé el POST sin ese campo y pasaba igual. Así, una página externa podía crear o cancelar reservas con la sesión de la víctima. Puse `[ValidateAntiForgeryToken]` en las cuatro acciones.

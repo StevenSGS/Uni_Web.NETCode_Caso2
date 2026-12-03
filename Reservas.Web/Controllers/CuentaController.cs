@@ -24,6 +24,7 @@ public class CuentaController : Controller
     public IActionResult Ingresar(string? returnUrl = null) => View(new LoginVm { ReturnUrl = returnUrl });
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Ingresar(LoginVm vm)
     {
         if (!ModelState.IsValid) return View(vm);
@@ -58,6 +59,7 @@ public class CuentaController : Controller
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Salir()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

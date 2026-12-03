@@ -28,6 +28,7 @@ public class ReservasController : Controller
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult Crear(Reserva reserva)
     {
         // Si el formulario no trae el usuario, se toma el de la sesión.
@@ -67,6 +68,7 @@ public class ReservasController : Controller
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult Cancelar(int id)
     {
         try
