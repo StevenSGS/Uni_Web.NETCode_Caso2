@@ -23,3 +23,7 @@ Todas las acciones POST (`Ingresar`, `Salir`, `Crear`, `Cancelar`) aceptaban la 
 ## 6. Reservas que se traslapaban
 
 La comprobación comparaba solo la hora de inicio de la reserva nueva contra las existentes (`reserva.Inicio >= r.Inicio && reserva.Inicio < r.Fin`). Si la sala estaba ocupada de 10 a 11 y alguien pedía de 9 a 12, o de 9:30 a 10:30, no encontraba choque y dejaba pasar las dos. La condición correcta es la de intervalos: `inicio < r.Fin && fin > r.Inicio`. Además moví la creación a `ServicioReservas`, porque esa regla no pertenece al controlador.
+
+## 7. Fechas sin validar
+
+El formulario aceptaba cualquier fecha. Se podía reservar con la hora de fin antes que la de inicio, por ejemplo de 12:00 a 11:00, o en un día que ya había pasado, y la reserva se guardaba igual. Una duración negativa además rompe cualquier cálculo que se haga después con esos horarios. Agregué las dos comprobaciones en `ServicioReservas.Crear`, antes del solapamiento.

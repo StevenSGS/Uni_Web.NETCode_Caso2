@@ -17,6 +17,12 @@ public class ServicioReservas : IServicioReservas
 
     public Reserva Crear(int salaId, DateTime inicio, DateTime fin, string motivo, string correo)
     {
+        if (fin <= inicio)
+            throw new ReglaNegocioException("La hora de fin debe ser posterior a la de inicio.");
+
+        if (inicio < DateTime.Now)
+            throw new ReglaNegocioException("No se puede reservar en el pasado.");
+
         var ocupada = _reservas.ObtenerTodas().Any(r =>
             r.SalaId == salaId
             && r.Estado == EstadoReserva.Confirmada
