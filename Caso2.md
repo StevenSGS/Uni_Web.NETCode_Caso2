@@ -11,3 +11,7 @@ En `Reservas.Datos/RegistroDatos.cs` el repositorio de reservas estaba registrad
 ## 3. Reservas de otros usuarios
 
 `Detalle` y `Cancelar` trabajaban solo con el id de la reserva. Con la sesión de un estudiante bastaba cambiar el número en `/Reservas/Detalle/2` para ver la reserva de otra persona, y el POST de cancelar tampoco revisaba de quién era. Pasé la comprobación a `ServicioReservas`: si no es el dueño ni un administrador, lanza `AccesoDenegadoException` y el controlador responde con el acceso denegado. El administrador sigue viendo y cancelando todo desde su listado.
+
+## 4. La contraseña quedaba en el log
+
+En `CuentaController.Ingresar` el registro del intento incluía la contraseña: `_logger.LogInformation("... usuario {Correo}, contraseña {Clave}", vm.Correo, vm.Clave)`. En la consola del servidor se leía la clave completa de cada usuario que intentaba entrar, correcta o no. Cualquiera con acceso a los logs se quedaba con credenciales válidas. Dejé el mensaje solo con el correo.
